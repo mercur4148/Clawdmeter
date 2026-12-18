@@ -134,6 +134,16 @@ static void test_matches_lcd_154_switch(void) {
             }
 }
 
+// The app repeats its `ro` on every payload: only a changed value is a new
+// choice, so a turn picked on the device since survives the repeats.
+static void test_app_choice_only_when_new(void) {
+    TEST_ASSERT_TRUE(orient_app_is_new(ORIENT_APP_NONE, 0));   // the first one always counts
+    TEST_ASSERT_TRUE(orient_app_is_new(ORIENT_APP_NONE, -1));
+    TEST_ASSERT_FALSE(orient_app_is_new(2, 2));                // a repeat
+    TEST_ASSERT_TRUE(orient_app_is_new(2, 3));                 // the app changed its mind
+    TEST_ASSERT_TRUE(orient_app_is_new(-1, 0));
+}
+
 int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_supported);
@@ -144,5 +154,6 @@ int main(int, char**) {
     RUN_TEST(test_touch_corners);
     RUN_TEST(test_matches_cyd_28r_landscape_image);
     RUN_TEST(test_matches_lcd_154_switch);
+    RUN_TEST(test_app_choice_only_when_new);
     return UNITY_END();
 }

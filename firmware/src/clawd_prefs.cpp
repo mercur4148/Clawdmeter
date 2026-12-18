@@ -6,6 +6,7 @@
 #include "clawd_anim.h"
 #include "mascot.h"
 #include "performer.h"
+#include "settings_menu.h"
 #include "button_action.h"
 #include "idle.h"
 #include "hal/board_caps.h"
@@ -162,6 +163,20 @@ DisplaySleepMode display_sleep_get(void) { return display_sleep; }
 // rotation_init(), early in setup(), before the panel or LVGL size is fixed.
 static volatile int8_t rotation = 0;
 
+// The last `ro` the app sent (NVS "rot_app"), ORIENT_APP_NONE before the
+// first. The app repeats its choice on every payload; only a new one is
+// applied, so an orientation picked on the device (the settings menu, the
+// `rotation` serial command) stands until the app's choice changes.
+static int8_t app_rotation = ORIENT_APP_NONE;
+
+static int8_t prefs_read_app_rotation(void) {
+    Preferences prefs;
+    prefs.begin("clawdmeter", true);
+    const int8_t v = prefs.isKey("rot_app") ? prefs.getChar("rot_app", ORIENT_APP_NONE) : ORIENT_APP_NONE;
+    prefs.end();
+    return v;
+}
+
 static bool rotation_ok(int ro) {
     const BoardCaps& c = board_caps();
     return orient_supported(c.orient_turns, c.orient_auto, ro);
@@ -178,6 +193,7 @@ void rotation_init(void) {
     // can't show (NVS from other firmware): its default. Not written back, so
     // the app's next explicit `ro` is what gets saved.
     rotation = (int8_t)orient_resolve(c.orient_turns, c.orient_auto, stored);
+    app_rotation = prefs_read_app_rotation();
     if (stored != -2 && stored != rotation)
         Serial.printf("Rotation: saved %d isn't supported here, using %d\n", stored, (int)rotation);
 }
@@ -202,6 +218,17 @@ bool rotation_set(int8_t ro) {
     if (ro == ROTATION_AUTO) Serial.println("Rotation: auto");
     else Serial.printf("Rotation: fixed %d deg\n", ro * 90);
     return true;
+}
+
+void rotation_from_app(int8_t ro) {
+    if (!board_caps().orient_turns) { rotation_set(ro); return; }   // refused (logged once): nothing to keep
+    if (!orient_app_is_new(app_rotation, ro)) return;
+    app_rotation = ro;
+    Preferences prefs;
+    prefs.begin("clawdmeter", false);
+    prefs.putChar("rot_app", ro);
+    prefs.end();
+    rotation_set(ro);
 }
 
 int8_t rotation_get(void) { return rotation; }
@@ -263,5 +290,6 @@ void theme_set(const uint32_t p[TH_COUNT]) {
     clawd_anim_recolor();
     mascot_repaint();
     performer_repaint();
+    settings_menu_apply_theme();   // the open menu previews it too
     Serial.printf("Theme: %s\n", hex);
 }

@@ -10,6 +10,7 @@
 // corners outside the circle are drawn as a grey bezel). SIM_BUTTONS=0|1|2 plays
 // a board with no buttons / BOOT only / BOOT + secondary. SIM_MONO=1 plays a
 // 1-bit panel (the window shows what it prints: black ink on white paper).
+// SIM_MENU=1 plays a board with the settings menu (BoardCaps::settings_menu).
 static BoardCaps make_caps(void) {
     BoardCaps caps = {
     .name = BOARD_NAME,
@@ -42,6 +43,10 @@ static BoardCaps make_caps(void) {
     // turns it live, the window following the new size.
     const char* turns = getenv("SIM_TURNS");
     if (turns && *turns) caps.orient_turns = (uint8_t)(strtoul(turns, NULL, 0) & 0x0F);
+    // SIM_MENU=1 plays a board with the on-device settings menu (a double
+    // click opens it); with SIM_TURNS it offers those turns too.
+    const char* menu = getenv("SIM_MENU");
+    if (menu && *menu && *menu != '0') { caps.settings_menu = true; caps.orient_edge = "USB"; }
     const char* mono = getenv("SIM_MONO");
     if (mono && *mono && *mono != '0') caps.mono_panel = true;
     return caps;

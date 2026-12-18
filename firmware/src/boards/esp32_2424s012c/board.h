@@ -46,5 +46,11 @@
 // ---- Capability flags ---- (keep in sync with caps.cpp)
 #define BOARD_HAS_SECONDARY_BUTTON 0
 #define BOARD_HAS_IMU              0   // no accelerometer on this board
+// Orientation (BoardCaps::orient_turns / orient_auto, `ro`): all four fixed
+// quarter turns, chosen in the on-device settings menu (double tap) or the
+// app; no sensor, so no Auto. Turn 0 is USB at the bottom, 1 USB on the
+// right, 2 USB at the top, 3 USB on the left.
+#define BOARD_ORIENT_TURNS         0x0F
+#define BOARD_ORIENT_AUTO          ORIENT_AUTO_NONE
 #define BOARD_HAS_BATTERY          0   // USB powered, no gauge
 #define BOARD_HAS_IO_EXPANDER      0

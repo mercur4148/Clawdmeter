@@ -35,7 +35,13 @@ next frame, not on release. While the firmware-update screen is up
 taps: they belong to that screen's question, so none brings the face up or
 ends an alert, and whatever he was doing carries on out of sight. The screen
 moves back in front of the face if a screensaver beat raises it
-(`ota_ui_tick`).
+(`ota_ui_tick`). The settings menu (`settings_menu.h`, boards with
+`BoardCaps::settings_menu`) is the same kind of cover, with one difference:
+it opens on a double tap, whose first tap has already started a peek. So
+opening it calls `director_cover()`, which ends a peek, show or screensaver
+the way a tap anywhere but home does (he goes back to his seat under the
+menu, an alert keeps its beat), and the menu keeps itself in front of the
+face every loop (`settings_menu_keep_front`).
 
 ## Rooms
 

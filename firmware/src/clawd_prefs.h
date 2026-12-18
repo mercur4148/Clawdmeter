@@ -51,6 +51,8 @@ void fable_color_set(uint32_t rgb);           // repaint live; saved only when i
 void    rotation_init(void);                 // setup(), before the display: NVS or the board's default
 bool    rotation_set(int8_t ro);             // false (and unchanged) if this board can't show it;
                                              // saved only when it changes; applied live
+void    rotation_from_app(int8_t ro);        // a payload's `ro`: applied only when it differs from
+                                             // the app's last one, so a device-side choice stands
 int8_t  rotation_get(void);
 uint8_t display_rotation_quadrant(void);     // 0..3, the board's quadrant: the IMU's on auto,
                                              // else imu_hal_fixed_quadrant(ro)

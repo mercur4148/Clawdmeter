@@ -56,6 +56,12 @@ struct BoardCaps {
                              // can't run while flash is written. Such boards
                              // take firmware over USB only for now (ota.cpp).
     uint16_t loop_ms;        // the main loop's delay in ms; 0 = the 5 ms default
+    bool    settings_menu;   // a double tap opens the on-device settings menu
+                             // (settings_menu.h): brightness, and the fixed
+                             // orientations in orient_turns. Needs has_touch.
+    const char* orient_edge; // what sits at the bottom edge when upright (a
+                             // port, say "USB"): the menu names each turn by
+                             // where it is. nullptr = "Bottom" / "Top"...
 };
 
 inline uint16_t board_loop_ms(const BoardCaps& c) { return c.loop_ms ? c.loop_ms : 5; }

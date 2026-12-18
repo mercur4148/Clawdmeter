@@ -3,37 +3,56 @@
 #include <Preferences.h>
 #include <Arduino.h>
 
-// Four-step ramp. The default (index 2) is 200 — identical to the prior
-// hard-coded DISPLAY_DEFAULT_BRIGHTNESS, so cycling is purely additive.
-static const uint8_t LEVELS[] = {64, 128, 200, 255};
-#define LEVELS_COUNT (sizeof(LEVELS) / sizeof(LEVELS[0]))
-#define DEFAULT_IDX  2
+// NVS: "brt_lvl" is the PWM level (0..255). Older firmware kept an index into
+// the four steps as "brt_idx"; that is read when there's no level yet, so an
+// update keeps the brightness someone chose.
+static uint8_t cur = BRIGHTNESS_DEFAULT;
+static int     saved = -1;   // what NVS holds, -1 = nothing yet
 
-static uint8_t cur_idx = DEFAULT_IDX;
+static uint8_t clamp_level(uint8_t level) {
+    const uint8_t lo = brightness_level_of_pct(BRIGHTNESS_MIN_PCT);
+    return level < lo ? lo : level;
+}
 
 void brightness_init(void) {
     Preferences prefs;
     prefs.begin("clawdmeter", true);
-    uint8_t saved_idx = prefs.getUChar("brt_idx", 0xFF);
+    if (prefs.isKey("brt_lvl")) {
+        saved = prefs.getUChar("brt_lvl", BRIGHTNESS_DEFAULT);
+        cur = clamp_level((uint8_t)saved);
+    } else {
+        const uint8_t idx = prefs.getUChar("brt_idx", 0xFF);
+        if (idx < BRIGHTNESS_STEP_COUNT) cur = BRIGHTNESS_STEPS[idx];
+    }
     prefs.end();
 
-    if (saved_idx < LEVELS_COUNT) cur_idx = saved_idx;
-    idle_set_awake_brightness(LEVELS[cur_idx]);
-    Serial.printf("Brightness init: level=%u (idx=%u)\n", LEVELS[cur_idx], cur_idx);
+    idle_set_awake_brightness(cur);
+    Serial.printf("Brightness init: level=%u\n", cur);
+}
+
+void brightness_set(uint8_t level) {
+    level = clamp_level(level);
+    if (level == cur) return;
+    cur = level;
+    idle_set_awake_brightness(cur);
+}
+
+void brightness_save(void) {
+    if (saved == cur) return;
+    Preferences prefs;
+    prefs.begin("clawdmeter", false);
+    prefs.putUChar("brt_lvl", cur);
+    prefs.end();
+    saved = cur;
+    Serial.printf("Brightness saved: level=%u\n", cur);
 }
 
 void brightness_cycle(void) {
-    cur_idx = (cur_idx + 1) % LEVELS_COUNT;
-
-    Preferences prefs;
-    prefs.begin("clawdmeter", false);
-    prefs.putUChar("brt_idx", cur_idx);
-    prefs.end();
-
-    idle_set_awake_brightness(LEVELS[cur_idx]);
-    Serial.printf("Brightness cycled: level=%u (idx=%u)\n", LEVELS[cur_idx], cur_idx);
+    cur = brightness_next_step(cur);
+    idle_set_awake_brightness(cur);
+    brightness_save();
 }
 
 uint8_t brightness_get(void) {
-    return LEVELS[cur_idx];
+    return cur;
 }

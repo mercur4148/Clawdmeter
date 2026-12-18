@@ -44,6 +44,10 @@ void director_tap(int x);
 // being here and dismisses an alert, but Clawd doesn't peek, so the hint
 // stays in view for the hold.
 void director_set_pairing_touch(bool on);
+// A full-screen control went up over the meters (the settings menu): no face
+// may rise over it. A peek, show or screensaver in progress ends and he goes
+// back to his seat, as on a tap anywhere but home; an alert stays up.
+void director_cover(void);
 // A physical button press: you're here. `main_button` is BOOT, or the PWR
 // key on a board whose only button it is. On a board without a touchscreen
 // that press first dismisses an active alert and returns true (the caller

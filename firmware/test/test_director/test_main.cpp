@@ -322,6 +322,45 @@ static void test_tap_face_off_mid_peek_hop(void) {
     assert_one_clawd();
 }
 
+// A double tap opens the settings menu: its first tap starts the peek, and
+// the menu covers the meters ~250 ms later. The face must never rise over it.
+static void test_cover_mid_peek_hop_keeps_the_face_down(void) {
+    fresh_director();
+    director_tap(300);
+    run_for(250);
+    TEST_ASSERT_EQUAL_STRING("peek", director_beat_name());
+    director_cover();
+    TEST_ASSERT_FALSE_MESSAGE(face_during(10 * 1000), "the peek's face came up under the cover");
+    TEST_ASSERT_EQUAL_STRING("home", director_beat_name());
+    assert_one_clawd();
+}
+
+// Covered with the face already up: it drops, and stays down.
+static void test_cover_with_the_face_up_drops_it(void) {
+    fresh_director();
+    director_tap(300);
+    TEST_ASSERT_TRUE_MESSAGE(face_during(3000), "the peek never raised the face");
+    director_cover();
+    run_for(3000);
+    TEST_ASSERT_FALSE_MESSAGE(face_during(10 * 1000), "the face stayed up under the cover");
+    TEST_ASSERT_EQUAL_STRING("home", director_beat_name());
+    assert_one_clawd();
+}
+
+// An alert keeps its beat under the cover: its tap and timeout still work.
+static void test_cover_leaves_an_alert_up(void) {
+    fresh_director();
+    director_alert("test");
+    run_for(500);
+    director_cover();
+    run_for(500);
+    TEST_ASSERT_EQUAL_STRING("attention", director_beat_name());
+    director_tap(200);
+    run_for(3000);
+    TEST_ASSERT_FALSE(attention_on);
+    assert_one_clawd();
+}
+
 static void test_screensaver_off_during_attention_from_the_screensaver(void) {
     fresh_director();
     run_for(15 * 1000 + 2000);
@@ -461,6 +500,9 @@ int main(int, char**) {
     RUN_TEST(test_tap_face_off_absorbs_the_tap_but_keeps_the_screensaver);
     RUN_TEST(test_longer_screensaver_waits_longer);
     RUN_TEST(test_tap_face_off_mid_peek_hop);
+    RUN_TEST(test_cover_mid_peek_hop_keeps_the_face_down);
+    RUN_TEST(test_cover_with_the_face_up_drops_it);
+    RUN_TEST(test_cover_leaves_an_alert_up);
     RUN_TEST(test_screensaver_off_during_attention_from_the_screensaver);
     return UNITY_END();
 }

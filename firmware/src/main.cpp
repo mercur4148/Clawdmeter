@@ -22,6 +22,8 @@
 #include "clawd_prefs.h"
 #include "perf.h"
 #include "pair_hold.h"
+#include "double_tap.h"
+#include "settings_menu.h"
 #include "ota.h"
 #include "ota_ui.h"
 #include "display_geometry.h"
@@ -336,6 +338,7 @@ static void check_serial_cmd() {
 static void relayout(void) {
     ui_relayout();          // meters, corner mascot, performer
     director_relayout();    // face, and every beat back to rest
+    settings_menu_relayout();   // the settings menu, if open, above the face
     ota_ui_relayout();      // the update overlay, if built
     ui_update_ble_status(ble_get_state(), ble_get_device_name(), ble_get_mac_address());
 }
@@ -476,6 +479,17 @@ static void pair_tick(void) {
     }
 }
 
+// The settings menu (BoardCaps::settings_menu): a double tap anywhere opens
+// it, while the panel is lit and no update screen is up (settings_menu.h).
+static DoubleTap menu_tap = { DTAP_IDLE, 0 };
+
+static void settings_menu_touch_tick(void) {
+    if (!board_caps().settings_menu) return;
+    settings_menu_tick(touch_down);
+    const bool enabled = !settings_menu_visible() && !ota_ui_visible() && !idle_is_asleep();
+    if (double_tap_step(&menu_tap, enabled, touch_down, millis())) settings_menu_open();
+}
+
 // Boards without a PWR button: a 5 s touch hold on the pairing hint clears
 // the bonds (pair_hold.h). Only counts while the hint is what you see.
 static PairHold touch_hold = { PAIR_HOLD_UP, false, 0 };
@@ -485,7 +499,8 @@ static void touch_pair_tick(void) {
     // Taps on the hint don't make Clawd peek (the face would cover it).
     director_set_pairing_touch(ui_pair_hint_visible());
     const bool enabled = ui_pair_hint_visible() && director_room() == ROOM_METERS && !idle_is_asleep() &&
-                         !ota_ui_visible();   // the update screen covers the hint
+                         !ota_ui_visible() &&   // the update screen covers the hint
+                         !settings_menu_visible();   // and so does the menu
     switch (pair_hold_step(&touch_hold, enabled, touch_down, millis())) {
     case PAIR_HOLD_HOLDING:
         Serial.println("Pair: touch hold, keep holding to clear the pairing");
@@ -577,6 +592,7 @@ static void button_run_release(ButtonSlot slot, ButtonRun* r) {
 
 void loop() {
     idle_tick();
+    settings_menu_keep_front();   // before drawing: over the face if it rose since
     ota_ui_tick();   // before drawing: back over anything raised since (the screensaver face)
     lv_timer_handler();
     ui_tick_anim();
@@ -674,6 +690,7 @@ void loop() {
 
         pair_tick();
         touch_pair_tick();
+        settings_menu_touch_tick();
     }
 
     ble_state_t bs = ble_get_state();
@@ -735,7 +752,7 @@ void loop() {
             if (usage.reset_time >= 0)  reset_time_set((ResetTimeMode)usage.reset_time);
             if (usage.screensaver >= 0) screensaver_set(usage.screensaver);
             if (usage.tap_face >= 0)    tap_face_set(usage.tap_face != 0);
-            if (usage.rotation >= -1)     rotation_set(usage.rotation);
+            if (usage.rotation >= -1)     rotation_from_app(usage.rotation);
             if (usage.btn_primary >= 0)   button_action_set(BTN_SLOT_PRIMARY, usage.btn_primary);
             if (usage.btn_secondary >= 0) button_action_set(BTN_SLOT_SECONDARY, usage.btn_secondary);
             if (usage.btn_pwr >= 0)       button_action_set(BTN_SLOT_PWR, usage.btn_pwr);

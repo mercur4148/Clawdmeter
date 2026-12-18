@@ -8,6 +8,7 @@
 #include "idle.h"
 #include "minimal_mode.h"
 #include "ota_ui.h"
+#include "settings_menu.h"
 #include "hal/board_caps.h"
 #include "usage_rate.h"
 #include <Arduino.h>
@@ -272,6 +273,15 @@ void director_tap(int x) {
 
 void director_set_pairing_touch(bool on) { pairing_touch = on; }
 
+void director_cover(void) {
+    engage();
+    resume_screensaver = false;
+    if (minimal || attention_on) return;   // an alert keeps its beat (and its timeout)
+    react_anim = NULL;                     // nothing queued to play behind the cover
+    to_meters(false);
+    Serial.printf("[%lu] director: covered -> %s\n", (unsigned long)now_ms(), BEAT_NAMES[beat]);
+}
+
 bool director_button(bool main_button) {
     engage();
     if (main_button && attention_on && !board_caps().has_touch) {
@@ -316,6 +326,8 @@ static void indev_cb(lv_event_t* e) {
     // The firmware-update screen covers everything and takes every tap: one
     // that allows the update mustn't bring his face up over it or end an alert.
     if (ota_ui_visible()) return;
+    // Nor does one on the settings menu.
+    if (settings_menu_visible()) return;
     lv_point_t p = { 0, 0 };
     if (touch_indev) lv_indev_get_point(touch_indev, &p);
     director_tap(p.x);

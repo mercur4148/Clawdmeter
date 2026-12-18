@@ -1,4 +1,6 @@
 #include "../../hal/touch_hal.h"
+#include "../../orientation.h"
+#include "../../rotation_transition.h"
 #include "board.h"
 #include <Arduino.h>
 #include <Wire.h>
@@ -12,7 +14,10 @@
 //
 // Coordinates come out aligned with the GC9A01 at rotation 0 (the vendor
 // demo passes them to LVGL unchanged). If they come out mirrored on a unit,
-// fix it HERE (see docs/porting/hal-contract.md).
+// fix it HERE (see docs/porting/hal-contract.md). On a turn they are mapped
+// into the frame the panel shows (orient_map_touch), following the turn the
+// panel has actually switched to (rotation_transition_shown), so touch never
+// runs ahead of the picture.
 
 static volatile bool touch_data_ready = false;
 static bool     touch_pressed = false;
@@ -46,8 +51,10 @@ static void touch_poll(void) {
     }
     uint16_t x = ((uint16_t)(xH & 0x0F) << 8) | xL;
     uint16_t y = ((uint16_t)(yH & 0x0F) << 8) | yL;
-    touch_x = x < LCD_WIDTH  ? x : LCD_WIDTH - 1;
-    touch_y = y < LCD_HEIGHT ? y : LCD_HEIGHT - 1;
+    int ox, oy;
+    orient_map_touch(rotation_transition_shown(), LCD_WIDTH, LCD_HEIGHT, x, y, &ox, &oy);
+    touch_x = (uint16_t)ox;
+    touch_y = (uint16_t)oy;
     touch_pressed = true;
 }
 

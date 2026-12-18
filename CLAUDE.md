@@ -58,7 +58,7 @@ Nested `CLAUDE.md` files load when you read or edit a file in their folder.
 | `freenove_s3_display_nontouch` | Freenove ESP32-S3 Display (FNK0104A, non-touch) | ILI9341 SPI 240×320, minimal UI, BOOT is the only button |
 | `sensecap_indicator_d1l` | Seeed SenseCap Indicator D1L | ST7701S RGB 480×480, FT6x36 touch, PCA9535; GPIO 38 key is the PWR role |
 | `spotpear_s3_154` | SpotPear ESP32-S3-LCD-1.54 MUMA | ST7789 SPI 240×240, CST816 touch, no PMU, BOOT only |
-| `esp32_2424s012c` | ESP32-2424S012C 1.28" round | ESP32-C3 (no PSRAM), GC9A01 SPI 240×240 round, CST816D touch, no IMU, BOOT only |
+| `esp32_2424s012c` | ESP32-2424S012C 1.28" round | ESP32-C3 (no PSRAM), GC9A01 SPI 240×240 round, CST816D touch, no IMU, BOOT only; four fixed turns and brightness in an on-device menu (double tap) |
 | `sim` | SDL2 desktop simulator | `platform = native`, 480×480 by default |
 | `native` | Host unit tests | |
 
@@ -132,7 +132,8 @@ The app writes one complete JSON object per write to RX
   `qs`/`qe`, the minutes until the quiet hours next begin and end, which the
   device counts down and never stores, `display_sleep.h`), `ro` (display
   orientation: -1 auto via the IMU (the AMOLED 1.32: its BOOT button), 0–3 fixed quarter turns, only the
-  values a board advertises in `orient_turns`/`orient_auto` (`orientation.h`); applied live, an odd turn
+  values a board advertises in `orient_turns`/`orient_auto` (`orientation.h`); acted on only
+  when it differs from the app's last `ro`, so a turn picked on the board stands; applied live, an odd turn
   on a non-square panel resizes LVGL and rebuilds the UI (`display_geometry.h`), never a restart;
   `rotation_transition_shown()` feeds flush and touch), `th`
   (the palette, 11 hex colours run together, `theme_palette.h`; never any

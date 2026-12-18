@@ -39,6 +39,15 @@ static inline int orient_resolve(uint8_t turns, uint8_t auto_src, int stored) {
     return orient_supported(turns, auto_src, stored) ? stored : orient_default(turns, auto_src);
 }
 
+// The app sends its chosen `ro` on every payload. Only a value unlike the
+// last one it sent is a new choice; a repeat leaves alone an orientation set
+// on the device since (a settings menu, the serial command). The latest
+// choice wins, from either side. ORIENT_APP_NONE: nothing received yet.
+#define ORIENT_APP_NONE (-2)
+static inline bool orient_app_is_new(int last_from_app, int ro) {
+    return ro != last_from_app;
+}
+
 // The size the picture has at `turn`: an odd turn swaps width and height.
 static inline void orient_size(uint8_t turn, int nw, int nh, int* w, int* h) {
     const bool swap = turn & 1u;
