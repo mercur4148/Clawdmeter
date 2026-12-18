@@ -1,5 +1,10 @@
 # Clawdmeter
 
+> **This fork adds the ESP32-2424S012C 1.28" round display (ESP32-C3, touch).**
+> What it does, the pin map, how to build and flash it, and how it differs
+> from upstream: [PORT-ESP32-2424S012C.md](PORT-ESP32-2424S012C.md).
+> Upstream: [HermannBjorgvin/Clawdmeter](https://github.com/HermannBjorgvin/Clawdmeter).
+
 [![As featured on TechCrunch](https://img.shields.io/badge/As%20featured%20on-TechCrunch-0A9E01?style=for-the-badge&logo=techcrunch&logoColor=white)](https://techcrunch.com/2026/05/14/clawdmeter-turns-your-claude-code-usage-stats-into-a-tiny-desktop-dashboard/)
 
 <picture>
