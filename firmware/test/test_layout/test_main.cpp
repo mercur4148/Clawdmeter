@@ -28,6 +28,7 @@ static const Panel PANELS[] = {
     { "M5StickS3",            135, 240, false },
     { "AMOLED-1.32 / 1.43 / 1.75C / 1.75", 466, 466, true },
     { "LCD-2.1 / 2.8C",       480, 480, true  },
+    { "ESP32-2424S012C 1.28", 240, 240, true  },
     { "ePaper 1.54",          200, 200, false },
     { "LCD-1.83",             240, 284, false },
     { "LCD-3.5-C",            320, 480, false },

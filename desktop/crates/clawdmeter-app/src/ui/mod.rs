@@ -96,6 +96,7 @@ const ASSETS: &[(&str, &[u8])] = bundled![
         "freenove_s3_display_nontouch",
         "sensecap_indicator_d1l",
         "spotpear_s3_154",
+        "esp32_2424s012c",
     ],
     "icons": [
         "arrow-down-to-line",

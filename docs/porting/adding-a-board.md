@@ -61,10 +61,11 @@ A board gets its layout from its shape alone: `layout_compute()` in
 the pairing hint. There is no per-board layout code, and `ui.cpp` only
 draws what the layout says.
 
-Four tuned designs set the type and spacing: large (480×480), compact
+Five tuned designs set the type and spacing: large (480×480), compact
 (368×448), medium (320×480: Styrene 32 numbers, Styrene 18 pills and reset
 lines, a Tiempos 44 clock, a 36 px battery and a mono 24 status line) and
-small (240×240). A panel takes the largest one whose cards, title and
+small (240×240), plus a small round one for a 240 px circle (shorter
+60 px cards and a Styrene clock, round panels only). A panel takes the largest one whose cards, title and
 status line fit, measured with the real fonts (the medium one only where
 its Tiempos 44 clock fits). Then, by shape:
 
@@ -82,7 +83,9 @@ its Tiempos 44 clock fits). Then, by shape:
 - **Round** (`round_panel`): the cards are centred and as wide as the
   circle allows at their corners; the header sits right above them and the
   status line right under them, both inside the circle (the small header
-  when the large one doesn't fit the chord).
+  when the large one doesn't fit the chord). Where the header doesn't fit
+  the narrow chord above centred cards (a small circle), the stack slides
+  down as far as the status line under it still fits.
 
 Any text that might not fit is planned for: the 12-hour clock and the
 spend-capped period line take a smaller size when their widest string

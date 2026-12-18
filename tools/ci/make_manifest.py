@@ -66,6 +66,7 @@ DISPLAY_NAMES = {
     "freenove_s3_display_nontouch": "Freenove ESP32-S3 Display 2.8 inch (non-touch)",
     "sensecap_indicator_d1l": "Seeed SenseCAP Indicator D1L",
     "spotpear_s3_154": "SpotPear ESP32-S3 LCD 1.54\" MUMA",
+    "esp32_2424s012c": "ESP32-2424S012C 1.28\" round (ESP32-C3)",
 }
 
 REQUIRED = ("env", "chip", "flash_size", "file", "sha256")

@@ -135,6 +135,13 @@ static const Chrome CHROME_MEDIUM = {
     .title_first = &font_tiempos_44,
     .status_font = &font_mono_24, .status_inset = 15, .band_min = 12, .band_max = 16,
 };
+// A small circle (240 px round): the small header with a Styrene clock, the
+// only one that fits the narrow chord above the cards.
+static const Chrome CHROME_ROUND_SMALL = {
+    .margin = 8, .logo_y = 2, .title_y = 12, .batt_y = 10, .title_nudge = 0,
+    .small_icons = true, .batt = LAYOUT_BATT_W_SMALL, .title_font = 3,
+    .status_font = &font_mono_18, .status_inset = 10, .band_min = 4, .band_max = 24,
+};
 
 // The largest title font this chrome tries.
 static const lv_font_t* first_title(const Chrome& c) {
@@ -152,6 +159,7 @@ struct Design {
     const lv_font_t *pct, *ent_pct, *pill, *reset, *pace;
     int16_t pair_y[4];             // pairing lines' tops, from the first card's top
     bool    row;                   // the cards side by side, sharing the width
+    bool    round_only;            // tried on round panels only
 };
 
 // 480x480 (AMOLED-2.16).
@@ -195,6 +203,19 @@ static const Design SMALL = {
     .pair_y = { 12, 56, 80, 112 },
 };
 
+// A small circle (240 px round, ESP32-2424S012C): the small type on shorter
+// cards, so the header and the status line fit the circle's narrow top and
+// bottom.
+static const Design ROUND_SMALL = {
+    .chrome = &CHROME_ROUND_SMALL, .top = 0, .margin = 8, .card_h = 60, .gap = 6,
+    .bar_y = 26, .bar_h = 8, .reset_y = 38,
+    .pad_x = 8, .pad_y = 4, .pill_pad_x = 6, .pill_pad_y = 2,
+    .pct = &font_styrene_24, .ent_pct = &font_tiempos_34, .pill = &font_styrene_14,
+    .reset = &font_styrene_14, .pace = &font_styrene_12,
+    .pair_y = { 4, 40, 60, 84 },
+    .round_only = true,
+};
+
 // A landscape strip (320x172, LCD-1.47): the small design's chrome with the
 // cards side by side, for a panel too short to stack them.
 static const Design ROW = {
@@ -207,8 +228,9 @@ static const Design ROW = {
     .row = true,
 };
 
-// Largest first; ROW only on a panel wider than it is tall.
-static const Design* const DESIGNS[] = { &LARGE, &COMPACT, &MEDIUM, &SMALL, &ROW };
+// Largest first; ROW only on a panel wider than it is tall, ROUND_SMALL only
+// on a round one.
+static const Design* const DESIGNS[] = { &LARGE, &COMPACT, &MEDIUM, &SMALL, &ROUND_SMALL, &ROW };
 
 #define TITLE_GAP   4   // title keeps this far from the logo and the battery
 #define PILL_GAP    4   // the percentage keeps this far from its pill
@@ -479,14 +501,13 @@ static int16_t chord_half(float cy, float r, int16_t y0, int16_t y1) {
     return dy >= r ? 0 : (int16_t)sqrtf(r * r - dy * dy);
 }
 
-// The cards centred on the circle, as wide as the glass allows at their
-// corners, the header right above them and the status line right under
-// them. False when the design can't fit this circle.
-static bool place_round_with(Layout& L, const Design& d, const Chrome& c) {
+// The cards from `top`, as wide as the glass allows at their corners, the
+// header right above them and the status line right under them. False when
+// they don't fit this circle there; `title_need` is the clock's width.
+static bool place_round_at(Layout& L, const Design& d, const Chrome& c, int16_t top, int16_t title_need) {
     const float cx = L.w / 2.0f, cy = L.h / 2.0f;
     const float r = (L.w < L.h ? L.w : L.h) / 2.0f;
     const int16_t stack_h = 2 * d.card_h + d.gap;
-    const int16_t top = (int16_t)(cy - stack_h / 2.0f + 0.5f);
     const int16_t card_half = chord_half(cy, r, top, top + stack_h) - ROUND_INSET;
     place_cards(L, d, (int16_t)(cx - card_half), 2 * card_half, top);
 
@@ -508,8 +529,23 @@ static bool place_round_with(Layout& L, const Design& d, const Chrome& c) {
     L.pair_w = L.card[0].w;
 
     const int n = sizeof(STATUS_TEXT_REQUIRED) / sizeof(STATUS_TEXT_REQUIRED[0]);
-    return y >= 0 && room >= widest_clock(TITLE_FONTS[c.title_font], false) && cards_fit(L)
+    return y >= 0 && half > 0 && room >= title_need && cards_fit(L)
         && widest(c.status_font, STATUS_TEXT_REQUIRED, n) <= L.status_w;
+}
+
+// The cards centred on the circle. Where the header doesn't fit the narrow
+// chord above them (a small circle), the stack slides down, a pixel at a
+// time, as far as the status line under it still fits. Panels that fit
+// centred never move.
+static bool place_round_with(Layout& L, const Design& d, const Chrome& c) {
+    const float cy = L.h / 2.0f;
+    const int16_t stack_h = 2 * d.card_h + d.gap;
+    const int16_t centred = (int16_t)(cy - stack_h / 2.0f + 0.5f);
+    const int16_t title_need = widest_clock(TITLE_FONTS[c.title_font], false);
+    for (int16_t top = centred; top <= centred + L.h / 8; top++)
+        if (place_round_at(L, d, c, top, title_need)) return true;
+    place_round_at(L, d, c, centred, title_need);
+    return false;
 }
 
 // The design's own chrome, else the small one: the circle's top and bottom
@@ -618,6 +654,7 @@ Layout layout_compute(const LayoutShape& shape) {
     const Chrome* c = nullptr;
     for (const Design* each : DESIGNS) {
         if (each->row && (shape.round || shape.w <= shape.h)) continue;
+        if (each->round_only && !shape.round) continue;
         if (shape.round ? place_round(L, *each, &c) : place_flow(L, *each, &c)) {
             d = each;
             break;

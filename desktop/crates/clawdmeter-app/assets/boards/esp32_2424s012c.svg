@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="140" viewBox="-2 -4 112 140">
+<title>ESP32-2424S012C 1.28" round display</title>
+<ellipse cx="55" cy="126" rx="44" ry="4.5" fill="#000" opacity="0.14"/>
+<g transform="matrix(2.0 0.2 0 2.1 11.70 -2.76)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 11.15 -2.42)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 10.60 -2.08)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 10.05 -1.74)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 9.50 -1.40)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 8.95 -1.06)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 8.40 -0.72)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 7.85 -0.38)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 7.30 -0.04)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 6.75 0.30)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 6.20 0.64)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 5.65 0.98)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 5.10 1.32)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 4.55 1.66)"><rect x="20" y="46" width="10" height="11" rx="2" fill="#1c1c1e"/><circle cx="25" cy="25" r="25" fill="#1c1c1e"/></g>
+<g transform="matrix(2.0 0.2 0 2.1 4.00 2.00)">
+<rect x="20" y="46" width="10" height="11" rx="2" fill="#232326" stroke="#3a3a3d" stroke-width="0.4"/>
+<rect x="22.2" y="53.6" width="5.6" height="2.2" rx="1.1" fill="#8e8e93" stroke="#5a5a5e" stroke-width="0.25"/>
+<circle cx="25" cy="25" r="25" fill="#232326" stroke="#3a3a3d" stroke-width="0.45"/>
+<circle cx="25" cy="25" r="21.6" fill="#0a0a0b"/>
+<circle cx="25" cy="25" r="19.2" fill="#000"/>
+<g transform="translate(17.5 11.2) scale(0.9)"><path d="M2 0h6v1H2zM2 1h1v1H2zM4 1h2v1H4zM7 1h1v1H7zM0 2h10v2H0zM2 4h6v2H2zM2 6h1v1H2zM4 6h1v1H4zM6 6h1v1H6zM7 6h1v1H7z" fill="#d97757"/><path d="M3 1h1v1H3zM6 1h1v1H6z" fill="#141413"/></g>
+<rect x="29.2" y="12.6" width="5.6" height="1.6" rx="0.8" fill="#f1f0ec" opacity="0.85"/>
+<rect x="12.6" y="17.8" width="24.8" height="6.8" rx="1.4" fill="#1d1d1c"/>
+<rect x="14.4" y="21.0" width="21.2" height="1.4" rx="0.7" fill="#2a2a28"/>
+<rect x="14.4" y="21.0" width="9.83" height="1.4" rx="0.7" fill="#788c5d"/>
+<rect x="12.6" y="26.2" width="24.8" height="6.8" rx="1.4" fill="#1d1d1c"/>
+<rect x="14.4" y="29.4" width="21.2" height="1.4" rx="0.7" fill="#2a2a28"/>
+<rect x="14.4" y="29.4" width="17.27" height="1.4" rx="0.7" fill="#d97757"/>
+<rect x="20.5" y="37.4" width="9" height="1.1" rx="0.55" fill="#6b6a65"/>
+</g></svg>
